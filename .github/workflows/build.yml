@@ -1,0 +1,29 @@
+name: Crea il programma per Windows
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pynput==1.8.1 pyinstaller
+      - run: pyinstaller --onefile --windowed --name TastiraGUR tastira_gur.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TastiraGUR
+          path: dist/TastiraGUR.exe
+      - if: github.event_name == 'release'
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/TastiraGUR.exe
+        env:
+          GH_TOKEN: ${{ github.token }}
